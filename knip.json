@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "resources/js/Pages/**/*.vue",
+    "resources/js/**/*.{test,spec}.ts"
+  ],
+  "project": [
+    "resources/js/**/*.{ts,vue}"
+  ],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "concurrently"
+  ],
+  "ignoreExportsUsedInFile": true
+}

@@ -1,0 +1,24 @@
+# gitleaks: secret scanning (CI job "hygiene", locally: gitleaks dir . --config .gitleaks.toml).
+# Default rules are extended; the allowlist covers placeholders and lock files only.
+title = "gitleaks: showcase repository"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Templates, examples and placeholders (not real secrets)"
+paths = [
+  '''(^|/)\.env\.(example|sample|dist|testing)$''',
+  '''(^|/)[^/]*\.example(\.[a-z]+)?$''',
+  '''(^|/)tests?/(fixtures|stubs)/''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)composer\.lock$''',
+  '''(^|/)\.gitleaks\.toml$''',
+]
+regexes = [
+  '''<[A-Za-z0-9_ .-]{2,40}>''',
+  '''(?i)(change[-_ ]?me|changeme|your[-_ ]?(token|key|secret|password)|replace[-_ ]?me)''',
+  '''(?i)(example|dummy|placeholder|not[-_ ]a[-_ ]secret)''',
+  '''x{6,}|\*{6,}''',
+]
+stopwords = ["example", "placeholder", "changeme"]

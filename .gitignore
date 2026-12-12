@@ -1,0 +1,30 @@
+# Laravel
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/bootstrap/ssr
+.env
+.env.*
+!.env.example
+.phpunit.cache
+.phpunit.result.cache
+.php-cs-fixer.cache
+auth.json
+npm-debug.log
+yarn-error.log
+Homestead.json
+Homestead.yaml
+
+# Tools
+/.idea
+/.vscode
+.DS_Store
+.vite/
+*.log
+/build
+/coverage
+/docs/benchmarks/raw/

@@ -1,0 +1,30 @@
+{
+    "_comment": "Merge into composer.json after the Laravel skeleton is created. Config files live in the repository root.",
+    "require": {
+        "dedoc/scramble": "^0.13"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "phpstan/phpstan": "^2.1",
+        "deptrac/deptrac": "^4.7",
+        "laravel/pint": "^1.18",
+        "rector/rector": "^2.9",
+        "driftingly/rector-laravel": "^2.7"
+    },
+    "scripts": {
+        "format": "pint",
+        "format:check": "pint --test",
+        "analyse": "phpstan analyse --memory-limit=2G",
+        "arch:check": "deptrac analyse --no-progress",
+        "rector:check": "rector process --dry-run",
+        "rector:fix": "rector process",
+        "test": "@php artisan test --compact",
+        "quality": [
+            "@format:check",
+            "@analyse",
+            "@arch:check",
+            "@test"
+        ],
+        "api:export": "@php artisan scramble:export --path=docs/openapi.json"
+    }
+}

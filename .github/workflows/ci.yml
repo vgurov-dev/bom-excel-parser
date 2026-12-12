@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI_PROFILE: light
+
+jobs:
+  hygiene:
+    name: Hygiene (gitleaks, yamllint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+      - name: yamllint
+        run: pip install --quiet yamllint && yamllint .
+
+  php:
+    name: PHP (Pint, PHPStan, Deptrac, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect composer.json
+        id: detect
+        run: |
+          if [ -f composer.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "composer.json is not created yet: PHP checks are skipped"
+          fi
+      - name: Set up PHP
+        if: steps.detect.outputs.present == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, bcmath, zip, gd, pdo_sqlite, pdo_pgsql
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        if: steps.detect.outputs.present == 'true'
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare environment
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          cp -n .env.example .env || true
+          php artisan key:generate --ansi
+      - name: Pint
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          if [ -x vendor/bin/pint ]; then vendor/bin/pint --test; else echo "pint is not installed yet: skipped"; fi
+      - name: PHPStan
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          if [ -x vendor/bin/phpstan ]; then vendor/bin/phpstan analyse --memory-limit=2G --no-progress; else echo "phpstan is not installed yet: skipped"; fi
+      - name: Deptrac
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          if [ -x vendor/bin/deptrac ]; then vendor/bin/deptrac analyse --no-progress; else echo "deptrac is not installed yet: skipped"; fi
+      - name: Tests
+        if: steps.detect.outputs.present == 'true'
+        run: php artisan test --compact
+
+  frontend:
+    name: Frontend (vue-tsc, ESLint, knip)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect package.json
+        id: detect
+        run: |
+          if [ -f package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "package.json is not created yet: frontend checks are skipped"
+          fi
+      - name: Set up Node
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Typecheck (vue-tsc)
+        if: steps.detect.outputs.present == 'true'
+        run: npm run typecheck
+      - name: ESLint
+        if: steps.detect.outputs.present == 'true'
+        run: npm run lint
+      - name: knip
+        if: steps.detect.outputs.present == 'true'
+        run: npm run deadcode

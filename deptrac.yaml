@@ -1,0 +1,64 @@
+# Deptrac 4.x: layers of the Laravel application. Run: composer arch:check.
+# Rule: Domain does not depend on HTTP, UI or infrastructure. Adjust layers to docs/architecture.md.
+deptrac:
+  paths:
+    - ./app
+  exclude_files:
+    - '#.*Test\.php$#'
+  layers:
+    - name: Http
+      collectors:
+        - type: directory
+          value: app/Http/.*
+    - name: Admin
+      collectors:
+        - type: directory
+          value: app/(Livewire|Filament)/.*
+    - name: Console
+      collectors:
+        - type: directory
+          value: app/Console/.*
+    - name: Actions
+      collectors:
+        - type: directory
+          value: app/Actions/.*
+    - name: Services
+      collectors:
+        - type: directory
+          value: app/Services/.*
+    - name: Domain
+      collectors:
+        - type: directory
+          value: app/(Models|Enums|Data|Events|Exceptions)/.*
+    - name: Policies
+      collectors:
+        - type: directory
+          value: app/Policies/.*
+    - name: Jobs
+      collectors:
+        - type: directory
+          value: app/(Jobs|Listeners|Notifications|Mail)/.*
+    - name: Bom
+      collectors:
+        - type: directory
+          value: app/Bom/.*
+    - name: Support
+      collectors:
+        - type: directory
+          value: app/Support/.*
+    - name: Providers
+      collectors:
+        - type: directory
+          value: app/Providers/.*
+  ruleset:
+    Http: [Actions, Services, Domain, Policies, Jobs, Support, Bom]
+    Admin: [Actions, Services, Domain, Policies, Jobs, Support, Bom]
+    Console: [Actions, Services, Domain, Jobs, Support, Bom]
+    Actions: [Services, Domain, Jobs, Support, Bom]
+    Services: [Domain, Jobs, Support, Bom]
+    Jobs: [Actions, Services, Domain, Support, Bom]
+    Policies: [Domain, Support]
+    Domain: [Support]
+    Bom: [Domain, Support]
+    Support: ~
+    Providers: [Http, Admin, Console, Actions, Services, Domain, Policies, Jobs, Bom, Support]

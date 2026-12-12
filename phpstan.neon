@@ -1,0 +1,26 @@
+# PHPStan 2 + Larastan 3, level 8. Install:
+#   composer require --dev "larastan/larastan:^3.0" "phpstan/phpstan:^2.1"
+# Run: composer analyse. The baseline may only shrink.
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+        - config
+        - database
+        - routes
+
+    level: 8
+
+    tmpDir: /tmp/phpstan-bom-excel-parser
+
+    treatPhpDocTypesAsCertain: false
+    checkMissingCallableSignature: true
+    reportUnmatchedIgnoredErrors: true
+
+    # Larastan rules
+    checkModelProperties: true
+    checkOctaneCompatibility: false
+    noEnvCallsOutsideOfConfig: true
